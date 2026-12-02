@@ -1,0 +1,146 @@
+# RoO_Dummy_Variable_Validation
+
+This repository documents how the rules-of-origin (RoO) **input → output dummy variable (DV)** is coded and validated
+for 121 preferential trade agreements (PTAs). The DV is used in the paper *The Political Origins of Rules of Origin*
+by In Song Kim and Hao Zhang. For every restricted-input → output pair at HS6 in an agreement's product-specific rules,
+DV = 1 if the input can be used to make the output and DV = 0 if it clearly cannot.
+
+Pairs are coded by two independent AI coders from different model families (Claude and Codex) under rules set by
+Professor Hao Zhang. Their codes are combined by script, conventions are applied by rule, one-sided 1s are screened,
+and samples are audited. All codes are AI-assisted; they are not expert hand-coding.
+
+**Data are not in this repository.** The RoO pair lists belong to Professor Zhang, and the coded `.dta` files are
+delivered to him directly. This repository holds the workflow, the decision rule, the prompts and the scripts.
+
+## Current status (2 December 2026)
+
+All 121 agreements are coded: 17,562,084 input → output records. Pooled over all records, DV = 1 for 60.2%, and
+17.7% of all records are 1 + uncertain (NAFTA and BOL_MEX counted before their A1 screen).
+
+| Batch | Agreements | Records | Status |
+|---|---:|---:|---|
+| PTA 1–5 | 5 | 1,099,332 | Delivered |
+| PTA 6–10 | 5 | 1,171,051 | Delivered |
+| PTA 11–15 | 5 | 136,392 | Delivered; audited (303 pairs) |
+| Round 1, Run 1 | 35 | 2,501,281 | Delivered |
+| Round 1, Run 2 | 35 | 3,170,651 | Delivered |
+| Round 1, Run 3 | 33 | 6,816,104 | Delivered |
+| Round 1, Run 4 (NAFTA, BOL_MEX) | 2 | 2,667,220 | Delivered before the A1 screen; screen at 494 of 2,050 batches |
+| Round 1, Run 5 (TUR_EC) | 1 | 53 | Coded (all pairs copied from earlier agreements) |
+| **Total** | **121** | **17,562,084** | |
+
+**Decisions of 2 December 2026** (meeting with Professor Zhang on the Run 4 A1 screen):
+
+1. **The delivered DV = 1 set is frozen.** No later rule may turn a delivered 1 (certain or uncertain) into 0. New
+   rules may only move pairs from 1 + uncertain to a certain 1. For Run 4 this means the A1 screen no longer turns
+   pairs to 0. Pairs that both model families find clearly invalid stay DV = 1 with uncertain = 1 and get a flag.
+   Which of the proposed ways to reduce 1 + uncertain are adopted is still open (see `docs/DECISION_RULE.md`).
+2. **Pairs with an erroneous HS code are dropped from the validation.** These are codes that do not exist in the
+   agreement's HS version. In NAFTA and BOL_MEX this covers 380999, the 19 non-WCO subheadings of 2710 (HS1992 and
+   HS1996 have only 271000) and the BOL_MEX outputs 850116, 853622, 870126, 870227 and 870730: 4,187 records in all.
+   No DV share changes by more than 0.1 percentage points. The drop is not applied to the data yet.
+
+**Open:** the six rule questions on chemical pairs raised by the A1 screen of Run 4; 36 HS classification doubts from
+the same screen; Professor Zhang's question of 22–24 November on treating downstream siblings more expansively where
+only minimal processing separates them.
+
+## Decision rule in brief
+
+Full text: [`docs/DECISION_RULE.md`](docs/DECISION_RULE.md) and the coder-facing rules
+[`docs/CODING_RULES_2026_11_04.md`](docs/CODING_RULES_2026_11_04.md).
+
+- **Expansive definition.** Every pair starts at DV = 1. Steps 2–6 turn a pair to 0 only on clear evidence that the
+  input cannot be used to make the output. A pair that cannot be settled stays 1 and is marked uncertain; it is never
+  turned to 0 for being uncertain.
+- **Three levels** (Professor Zhang, 30 October 2026):
+
+  | Level | Meaning | Code |
+  |---|---|---|
+  | Known | A known production route of the output, or standard industrial practice, uses the input | DV = 1, uncertain = 0 |
+  | Possible | Technically possible, but no known route confirms it | DV = 1, uncertain = 1 |
+  | Invalid | Physically or chemically impossible, the reverse direction, or no specific route can be named | DV = 0 |
+
+- **Steps.** 2: lock the same good at 1. 3: irrelevant pairs → 0. 4: downstream finished siblings → 0.
+  5: backward pairs → 0. 6: 0 only where no expansive route (forward, ingredient, component, mixture, recycling,
+  feed, …) applies.
+- **Two coders.** Both 0 → 0. Both 1 → 1, uncertain if either rated the link only possible. A split → 1 + uncertain.
+  Through Run 3 a split became 0 when both model families, screening blind, found the 1 clearly invalid. From
+  2 December 2026 no screen turns a delivered 1 into 0.
+- **Precedence.** Decisions of 1–4 November (I.10) > conventions of 28–30 October (I.9) > the workflow of 19 October
+  (I.1–I.8).
+- **HS versions.** Each agreement is coded in its own HS version, without conversion (2 November 2026).
+
+## Workflow in brief
+
+Full description: [`docs/WORKFLOW.md`](docs/WORKFLOW.md). The formal workflow document sent to Professor Zhang is
+[`docs/RoO_coding_workflow_2026_11_04.pdf`](docs/RoO_coding_workflow_2026_11_04.pdf).
+
+1. **Intake** (`01`): read each agreement's pair list, find its HS version from its codes, delete rows whose input is
+   not an HS code (WO, any, 999999), and mark each code unchanged, renumbered or changed against HS2002.
+2. **Copy and rules** (`02`, `12`): a pair already coded in an earlier agreement is copied exactly. Textile pairs
+   (chapters 50–63) are coded by explicit rules. The rest go to the AI queue.
+3. **Two blind AI coders** (`05`, `05c`, `05d`, `04`): pairs are grouped into units by heading pair. Claude (one
+   sub-agent per file) and Codex (`run_codex.sh`) code the same files without seeing each other's answers.
+4. **Combine and apply conventions** (`06`, `09` pass 1): agreement and kappa, the combining rule, and the
+   conventions applied by rule. This writes the screen pool and the rescue pool.
+5. **Screens** (`11`): the rescue screen re-checks pairs a convention turned to 0. In the A1 screen, Claude screens
+   every unsettled one-sided 1, then Codex screens, blind, the pairs Claude found invalid.
+6. **Final files** (`09` pass 2, `13`): one `.dta` and `.csv` per agreement, plus the run report and the list of
+   1 + uncertain pairs.
+7. **Audit** (`07`, `07b`–`07d`): a stratified sample is coded by two new AI sessions, and August reviews every
+   disagreement.
+
+## Repository layout
+
+```
+RoO_Dummy_Variable_Validation/
+├── README.md                          this overview: status, decision rule and workflow in brief, layout
+├── docs/
+│   ├── WORKFLOW.md                    end-to-end workflow: batches, steps, scripts, screens, audit, delivered variables
+│   ├── DECISION_RULE.md               decision rule, combining rule, dated log of Professor Zhang's decisions
+│   ├── CODING_RULES_2026_11_04.md     full rules read by every coder, screener and auditor (I.1–I.10)
+│   └── RoO_coding_workflow_2026_11_04.pdf   formal workflow document (4 November 2026)
+├── prompts/                           prompts as used in Run 4 (the latest run)
+│   ├── Claude_AI_Coder_1_Prompt.md    AI coder 1 (Claude sub-agents, one per input file)
+│   ├── Codex_AI_Coder_2_Prompt.md     AI coder 2 (Codex), with the session table of Run 4
+│   ├── A1_Screen_Prompt.md            A1 screen, first screener (Claude)
+│   ├── A1_Screen_Prompt_codex.md      A1 screen, second screener (Codex, blind, without the coder's claim)
+│   ├── A1_Rescue_Prompt.md            rescue screen of pairs a convention turned to 0
+│   └── AI_Audit_Prompt.md             independent AI audit
+└── scripts/
+    ├── concordance/10_build_un_tables.py   UN correlation tables of every HS version against HS2002
+    └── pipeline/                      the run scripts of Run 4 (see docs/WORKFLOW.md for each one)
+        ├── 01_intake.py … 13_run_report.py     pipeline steps
+        ├── config.py, conventions.py, policy_base.py, textile.py, dta_old.py   shared rule modules and helpers
+        ├── tests_conventions.py       tests of the November decisions on the workflow's own examples
+        ├── run_codex.sh, run_codex_screen.sh, make_codex_sessions.py, make_codex_screen_sessions_run4.py,
+        │   codex_screen_fixup_run4.py  Codex runners and session tables
+```
+
+Paths in the prompts are written relative to `<ROO_PROJECT>`, the local project folder. The scripts find their
+folders relative to their own location. They expect the local working layout below and the data in it.
+
+## Local working layout (not in this repository)
+
+```
+<ROO_PROJECT>/
+├── Original Data/All_RoO/             the 121 agreement files (.dta) and all_roo.csv, from Professor Zhang (29 October 2026)
+└── Dummy_Variable/
+    ├── PTA_1, PTA_2_5, PTA_6_10, PTA_11_15     first batches (coded before Round 1)
+    ├── PTA_Workflow_11_04/            Round 1 plan and prompts of 4 November 2026
+    ├── PTA_Run1 … PTA_Run5/           Round 1 runs; each holds prompts, Coding_Rules, _work/ (scripts), ai_coders/, final/
+    ├── PTA1_121_Delivery/             files delivered to Professor Zhang (.dta per agreement, DV summaries CN/EN)
+    └── PTA_Target_Check/              checks against the DV = 1 > 60% and 1 + uncertain < 15% targets
+```
+
+## Requirements
+
+Python 3.12 with pandas and numpy. openpyxl is needed for the audit workbooks. The worked-example search in `05`
+uses scikit-learn and the `features` module of the project's machine-learning folder, which is not included here.
+Codex runs use the Codex CLI that ships with the ChatGPT desktop app.
+
+## History
+
+The repository started in October 2026 with a three-stage review of PTA 1 (ASEAN–Japan) and the V3 decision rule of
+10 October 2026. That material was superseded by the workflow of 19 October and the later decisions. The repository
+history was reset on 2 December 2026, and the earlier material is kept offline.

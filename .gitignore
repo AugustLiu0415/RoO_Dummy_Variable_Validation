@@ -1,0 +1,19 @@
+# Data stay local: RoO pair lists and coded files are not published
+*.dta
+*.csv
+*.xlsx
+*.xls
+*.zip
+*.pkl
+*.parquet
+*.json
+*.log
+
+# Local and generated files
+.DS_Store
+__pycache__/
+*.pyc
+_work/
+ai_coders/
+final/
+audit/
