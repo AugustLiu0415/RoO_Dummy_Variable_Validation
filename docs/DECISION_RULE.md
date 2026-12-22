@@ -45,6 +45,7 @@ uncertain = 1. It is never turned to 0 for being uncertain, in coding or as an a
 | One 1, one 0, no convention settles it | 1 + uncertain. Through Run 3: 0 if both model families, screening blind, find the 1 clearly invalid |
 | A convention settles the class | Coded by the convention, even when both coders said 0 |
 | From 2 December 2026 | No rule or screen turns a delivered 1 (certain or uncertain) into 0 |
+| NAFTA and BOL_MEX, from 2 December 2026 | Option A: a split (Claude 0, Codex 1) that the Claude screener finds valid is a certain 1. Option B1: both coders 1, one known and one possible, is a certain 1. Both families invalid: 1 + uncertain, with its own reason |
 
 ## 5. Scope conventions (as of 4 November 2026)
 
@@ -93,16 +94,21 @@ uncertain = 1. It is never turned to 0 for being uncertain, in coding or as an a
 | 2026-11-11 | NAFTA and BOL_MEX are coded as normal agreements (Run 4); USMCA is not an agreement; target for every agreement: DV = 1 above 60% and 1 + uncertain below 15% |
 | 2026-11-22/24 | Professor Zhang asked whether downstream siblings separated only by minimal processing (30 headings; chapters 03, 42, 61–64, 82, 96) could be coded more expansively. Reviewed; decision open |
 | 2026-11-28 | 121 agreements: TUR_EC is added (Run 5) |
-| 2026-12-02 | The delivered DV = 1 set is frozen: new rules may only move 1 + uncertain to a certain 1, never a 1 to 0. Pairs with a code that does not exist in the agreement's HS version are dropped from the validation |
+| 2026-12-02 | The delivered DV = 1 set is frozen: new rules may only move 1 + uncertain to a certain 1, never a 1 to 0. Pairs with a code that does not exist in the agreement's HS version are dropped from the validation (scope to be confirmed). For NAFTA and BOL_MEX, options A and B1 below are adopted |
 
-## 7. Open after 2 December 2026
+## 7. Reducing 1 + uncertain (2 December 2026)
 
-Ways to reduce 1 + uncertain without turning any 1 into 0. They were proposed for Run 4 and await Professor Zhang's
-choice.
+Ways to reduce 1 + uncertain without turning any 1 into 0 were proposed for Run 4. Options A and B1 are adopted, for
+pairs coded in NAFTA and BOL_MEX only; pairs they copy from earlier agreements keep their source code, and the other
+119 agreements keep their delivered values. B2, C and D are not adopted.
 
-| Option | What becomes a certain 1 |
-|---|---|
-| A. Both families agree | A split pair (Claude 0, Codex 1) that the Claude screener finds valid: both families now accept the 1. Pairs Claude still finds invalid stay 1 + uncertain |
-| B. Both coders said 1 | B1: pairs where at least one coder gave a known route. B2: every pair both coders coded 1, whatever the basis. For consistency B would apply to all 121 agreements |
-| C. Uncertainty set by rule | Same-material intermediates, minor textile constituents, remelting levels and the open ASEAN–Japan cases. Only Professor Zhang can change these conventions |
-| D. The six screen questions on chemicals | Each question decides between a certain 1 and 1 + uncertain (no longer 0) for its class of pairs |
+| Option | What becomes a certain 1 | Status |
+|---|---|---|
+| A. Both families agree | A split pair (Claude 0, Codex 1) that the Claude screener finds valid: both families now accept the 1. Pairs Claude still finds invalid stay 1 + uncertain | Adopted (NAFTA, BOL_MEX) |
+| B1. One coder gave a known route | Both coders coded 1, one with a known route and one only possible. Both possible stays 1 + uncertain | Adopted (NAFTA, BOL_MEX) |
+| B2. Both coders said 1 | Every pair both coders coded 1, whatever the basis | Not adopted |
+| C. Uncertainty set by rule | Same-material intermediates, minor textile constituents, remelting levels and the open ASEAN–Japan cases. Only Professor Zhang can change these conventions | Not adopted |
+| D. The six screen questions on chemicals | Each question decides between a certain 1 and 1 + uncertain (no longer 0) for its class of pairs | Not adopted |
+
+On the A1 screen of batches 1–494, options A and B1 cut 1 + uncertain in Run 4 by 180,582 records (A 96,056, B1
+84,526) and leave DV unchanged.

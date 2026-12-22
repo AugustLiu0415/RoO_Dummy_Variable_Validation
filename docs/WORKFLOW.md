@@ -3,7 +3,7 @@
 How the RoO input → output dummy variable is coded for the 121 agreements, from the raw pair lists to the delivered
 files. The rules themselves are in [`DECISION_RULE.md`](DECISION_RULE.md) and
 [`CODING_RULES_2026_11_04.md`](CODING_RULES_2026_11_04.md). The formal version sent to Professor Zhang is
-[`RoO_coding_workflow_2026_11_04.pdf`](RoO_coding_workflow_2026_11_04.pdf). This file adds how the work is organised
+[`RoO_coding_workflow_2026_12_02.pdf`](RoO_coding_workflow_2026_12_02.pdf). This file adds how the work is organised
 in runs and which script does what. Script names refer to `scripts/pipeline/`.
 
 ## 1. Batches and runs

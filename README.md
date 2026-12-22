@@ -25,7 +25,7 @@ All 121 agreements are coded: 17,562,084 input → output records. Pooled over a
 | Round 1, Run 1 | 35 | 2,501,281 | Delivered |
 | Round 1, Run 2 | 35 | 3,170,651 | Delivered |
 | Round 1, Run 3 | 33 | 6,816,104 | Delivered |
-| Round 1, Run 4 (NAFTA, BOL_MEX) | 2 | 2,667,220 | Delivered before the A1 screen; screen at 494 of 2,050 batches |
+| Round 1, Run 4 (NAFTA, BOL_MEX) | 2 | 2,667,220 | Delivered before the A1 screen; screen at 700 of 2,050 batches |
 | Round 1, Run 5 (TUR_EC) | 1 | 53 | Coded (all pairs copied from earlier agreements) |
 | **Total** | **121** | **17,562,084** | |
 
@@ -34,11 +34,15 @@ All 121 agreements are coded: 17,562,084 input → output records. Pooled over a
 1. **The delivered DV = 1 set is frozen.** No later rule may turn a delivered 1 (certain or uncertain) into 0. New
    rules may only move pairs from 1 + uncertain to a certain 1. For Run 4 this means the A1 screen no longer turns
    pairs to 0. Pairs that both model families find clearly invalid stay DV = 1 with uncertain = 1 and get a flag.
-   Which of the proposed ways to reduce 1 + uncertain are adopted is still open (see `docs/DECISION_RULE.md`).
+   For NAFTA and BOL_MEX, options A and B1 are adopted to reduce 1 + uncertain (see `docs/DECISION_RULE.md`);
+   the other 119 agreements keep their delivered values.
 2. **Pairs with an erroneous HS code are dropped from the validation.** These are codes that do not exist in the
-   agreement's HS version. In NAFTA and BOL_MEX this covers 380999, the 19 non-WCO subheadings of 2710 (HS1992 and
-   HS1996 have only 271000) and the BOL_MEX outputs 850116, 853622, 870126, 870227 and 870730: 4,187 records in all.
-   No DV share changes by more than 0.1 percentage points. The drop is not applied to the data yet.
+   agreement's HS version. In NAFTA and BOL_MEX this covers 380999, the 19 Comtrade-only subheadings of 2710 (the WCO
+   HS1992 and HS1996 have only 271000) and the BOL_MEX outputs 850116, 853622, 870126, 870227 and 870730: 4,187 records in all.
+   Across all 121 agreements the drop covers 13,300 records in 27 agreements (codes in no HS version and the 2710
+   subheadings) or 32,444 records in 38 agreements (every code not valid in the agreement's HS version); either
+   moves the pooled shares by less than 0.05 percentage points. The scope is to be confirmed, and the drop is not
+   applied to the data yet.
 
 **Open:** the six rule questions on chemical pairs raised by the A1 screen of Run 4; 36 HS classification doubts from
 the same screen; Professor Zhang's question of 22–24 November on treating downstream siblings more expansively where
@@ -73,7 +77,7 @@ Full text: [`docs/DECISION_RULE.md`](docs/DECISION_RULE.md) and the coder-facing
 ## Workflow in brief
 
 Full description: [`docs/WORKFLOW.md`](docs/WORKFLOW.md). The formal workflow document sent to Professor Zhang is
-[`docs/RoO_coding_workflow_2026_11_04.pdf`](docs/RoO_coding_workflow_2026_11_04.pdf).
+[`docs/RoO_coding_workflow_2026_12_02.pdf`](docs/RoO_coding_workflow_2026_12_02.pdf).
 
 1. **Intake** (`01`): read each agreement's pair list, find its HS version from its codes, delete rows whose input is
    not an HS code (WO, any, 999999), and mark each code unchanged, renumbered or changed against HS2002.
@@ -170,7 +174,7 @@ RoO_Dummy_Variable_Validation/
 │   ├── WORKFLOW.md                    end-to-end workflow: batches, steps, scripts, screens, audit, delivered variables
 │   ├── DECISION_RULE.md               decision rule, combining rule, dated log of Professor Zhang's decisions
 │   ├── CODING_RULES_2026_11_04.md     full rules read by every coder, screener and auditor (I.1–I.10)
-│   └── RoO_coding_workflow_2026_11_04.pdf   formal workflow document (4 November 2026)
+│   └── RoO_coding_workflow_2026_12_02.pdf   formal workflow document (2 December 2026)
 ├── prompts/                           prompts as used in Run 4 (the latest run)
 │   ├── Claude_AI_Coder_1_Prompt.md    AI coder 1 (Claude sub-agents, one per input file)
 │   ├── Codex_AI_Coder_2_Prompt.md     AI coder 2 (Codex), with the session table of Run 4
@@ -199,6 +203,7 @@ folders relative to their own location. They expect the local working layout bel
 └── Dummy_Variable/
     ├── PTA_1, PTA_2_5, PTA_6_10, PTA_11_15     first batches (coded before Round 1)
     ├── PTA_Workflow_11_04/            Round 1 plan and prompts of 4 November 2026
+    ├── PTA_Workflow_12_02/            workflow document of 2 December 2026
     ├── PTA_Run1 … PTA_Run5/           Round 1 runs; each holds prompts, Coding_Rules, _work/ (scripts), ai_coders/, final/
     ├── PTA1_121_Delivery/             files delivered to Professor Zhang (.dta per agreement, DV summaries CN/EN)
     └── PTA_Target_Check/              checks against the DV = 1 > 60% and 1 + uncertain < 15% targets
