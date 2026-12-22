@@ -90,11 +90,82 @@ Full description: [`docs/WORKFLOW.md`](docs/WORKFLOW.md). The formal workflow do
 7. **Audit** (`07`, `07b`–`07d`): a stratified sample is coded by two new AI sessions, and August reviews every
    disagreement.
 
+## Comparison with AIPNET (21 December 2026)
+
+How this coding differs from AIPNET, the AI-generated production network of Fetzer, Lambert, Feld and Garg (2024),
+and what a comparison of the two data sets shows. The AIPNET data are not redistributed here; only summary figures
+are reported.
+
+### 1. Different aims
+
+AIPNET maps the production network between products, to study global trade patterns and supply-chain shocks. A
+language model lists the main inputs and outputs of over 5,000 HS6 products (up to 20 per query), then prunes the
+list pair by pair. Our pairs are set by the rules of origin: can each input that 121 agreements restrict be used to
+make its output? That is over 17.5 million records. The models do not propose pairs; they only judge them.
+
+### 2. Strengths and weaknesses
+
+Our strengths:
+
+- **Newer models from two families.** AIPNET uses GPT-4o and GPT-4o-mini. We now use Claude Opus 5.5 and Codex
+  (gpt-6.1-sol): each codes a pair without seeing the other's code, and pairs they split on (one 0, one 1) are
+  screened.
+- **Reasons on record.** Every record shows the step that made it 0 or the production route that keeps it 1, and
+  whether a 1 is certain. The 6.2 million records coded directly by the two AI coders (36% of all; the others are
+  mostly copies of pairs coded earlier or coded by rule) also carry a one-line reason from each coder.
+
+Our weaknesses (AIPNET's strengths):
+
+- Our definition is expansive: an unclear pair is coded 1 + uncertain, while AIPNET's pruning step drops it; even
+  our certain 1s are broad.
+- We cover only the pairs in the rules; AIPNET covers nearly all products, and its data are available to researchers.
+- We have no external validation and no audit by outside experts (the audit described above uses new AI sessions and
+  our own review), and no test that newer models are more accurate; AIPNET has been checked against US and Mexican
+  input-output tables.
+
+### 3. Lessons from AIPNET
+
+Three checks for our codes; the first two follow AIPNET's own validation. None has been run yet.
+
+- **Input-output validation:** aggregate the DV = 1 share by industry pair and compare with the US and Mexican
+  input-output tables.
+- **Perturbation test:** randomly permute part of the DV and see whether the fit with those tables and the regression
+  results of Kim and Zhang's paper weaken.
+- **Robustness:** rerun those regressions with certain 1s only, then with the 1s AIPNET also lists.
+
+### 4. Data comparison
+
+AIPNET's data start at HS2002, so the 13 agreements coded in HS1992 or HS1996 are left out. The other 108 give
+1,848,363 comparable pairs. A pair is counted once per HS version; pairs of a code with itself, and pairs with a code
+that AIPNET never lists on that side, are left out (6% of the distinct pairs). AIPNET lists a pair more often the
+more firmly we code it 1:
+
+| Our code | Listed by AIPNET | Blind review: known or possible input |
+|---|---:|---:|
+| 0 | 4.3% | 1.2% |
+| 1 + uncertain | 13.7% | 21.2% |
+| Certain 1 | 33.7% | 57.6% |
+
+Blind review: a stratified sample of 740 comparable pairs was split among four Claude reviewers, one verdict per
+pair. They saw only the two HS codes and their descriptions, not our codes or whether AIPNET lists the pair. Shares
+are weighted to represent all comparable pairs.
+
+- Of pairs the review judged known or possible inputs, we code 98.8% as 1 and AIPNET lists 45.1% (71.5% of those
+  judged known). Of pairs judged not inputs, we still code 53.4% as 1 and AIPNET lists 8.3%.
+- Per agreement and output, the number of inputs we code 1 correlates at 0.56 (Spearman) with the number of those
+  that AIPNET also lists. The second count is part of the first, which raises the correlation.
+- The 740 pairs were judged by Claude, which is also one of our two coders, not by independent experts. Whether
+  AIPNET lists a pair does not show that a code is right or wrong.
+
+Reference: Fetzer, T., Lambert, P. J., Feld, B. and Garg, P. (2024). *AI-Generated Production Networks: Measurement
+and Applications to Global Trade*, version of 18 November 2024. Data pack of 4 December 2024 from
+[aipnet.io](https://aipnet.io).
+
 ## Repository layout
 
 ```
 RoO_Dummy_Variable_Validation/
-├── README.md                          this overview: status, decision rule and workflow in brief, layout
+├── README.md                          this overview: status, decision rule, workflow, comparison with AIPNET, layout
 ├── docs/
 │   ├── WORKFLOW.md                    end-to-end workflow: batches, steps, scripts, screens, audit, delivered variables
 │   ├── DECISION_RULE.md               decision rule, combining rule, dated log of Professor Zhang's decisions
