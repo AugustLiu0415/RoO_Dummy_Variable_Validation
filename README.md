@@ -12,41 +12,58 @@ and samples are audited. All codes are AI-assisted; they are not expert hand-cod
 **Data are not in this repository.** The RoO pair lists belong to Professor Zhang, and the coded `.dta` files are
 delivered to him directly. This repository holds the workflow, the decision rule, the prompts and the scripts.
 
-## Current status (2 December 2026)
+## Current status (22 December 2026)
 
-All 121 agreements are coded: 17,562,084 input → output records. Pooled over all records, DV = 1 for 60.2%, and
-17.7% of all records are 1 + uncertain (NAFTA and BOL_MEX counted before their A1 screen).
+All 121 agreements are coded: 17,550,106 input → output records after pairs with incorrect HS codes were dropped.
+Pooled over all records, DV = 1 for 60.2%, and 16.4% of all records are 1 + uncertain. 119 agreements are final;
+NAFTA and BOL_MEX are interim. Detailed counts: [`docs/RESULTS_2026_12_22.md`](docs/RESULTS_2026_12_22.md).
 
-| Batch | Agreements | Records | Status |
-|---|---:|---:|---|
-| PTA 1–5 | 5 | 1,099,332 | Delivered |
-| PTA 6–10 | 5 | 1,171,051 | Delivered |
-| PTA 11–15 | 5 | 136,392 | Delivered; audited (303 pairs) |
-| Round 1, Run 1 | 35 | 2,501,281 | Delivered |
-| Round 1, Run 2 | 35 | 3,170,651 | Delivered |
-| Round 1, Run 3 | 33 | 6,816,104 | Delivered |
-| Round 1, Run 4 (NAFTA, BOL_MEX) | 2 | 2,667,220 | Delivered before the A1 screen; screen at 700 of 2,050 batches |
-| Round 1, Run 5 (TUR_EC) | 1 | 53 | Coded (all pairs copied from earlier agreements) |
-| **Total** | **121** | **17,562,084** | |
+| Batch | Agreements | Records | DV = 1 | 1 + uncertain | Status |
+|---|---:|---:|---:|---:|---|
+| PTA 1–5 | 5 | 1,099,319 | 65.0% | 7.1% | Final |
+| PTA 6–10 | 5 | 1,170,437 | 68.8% | 10.4% | Final |
+| PTA 11–15 | 5 | 136,392 | 46.3% | 19.2% | Final; audited (303 pairs) |
+| Round 1, Run 1 | 35 | 2,501,185 | 65.4% | 10.7% | Final |
+| Round 1, Run 2 | 35 | 3,169,096 | 53.7% | 11.3% | Final |
+| Round 1, Run 3 | 33 | 6,809,285 | 58.4% | 15.2% | Final |
+| Round 1, Run 4 (NAFTA, BOL_MEX) | 2 | 2,664,339 | 62.5% | 37.0% | Interim, 22 December |
+| Round 1, Run 5 (TUR_EC) | 1 | 53 | 79.2% | 13.2% | Final (all pairs copied from earlier agreements) |
+| **Total** | **121** | **17,550,106** | **60.2%** | **16.4%** | |
 
-**Decisions of 2 December 2026** (meeting with Professor Zhang on the Run 4 A1 screen):
+**What changed since 2 December 2026:**
 
-1. **The delivered DV = 1 set is frozen.** No later rule may turn a delivered 1 (certain or uncertain) into 0. New
-   rules may only move pairs from 1 + uncertain to a certain 1. For Run 4 this means the A1 screen no longer turns
-   pairs to 0. Pairs that both model families find clearly invalid stay DV = 1 with uncertain = 1 and get a flag.
-   For NAFTA and BOL_MEX, options A and B1 are adopted to reduce 1 + uncertain (see `docs/DECISION_RULE.md`);
-   the other 119 agreements keep their delivered values.
-2. **Pairs with an erroneous HS code are dropped from the validation.** These are codes that do not exist in the
-   agreement's HS version. In NAFTA and BOL_MEX this covers 380999, the 19 Comtrade-only subheadings of 2710 (the WCO
-   HS1992 and HS1996 have only 271000) and the BOL_MEX outputs 850116, 853622, 870126, 870227 and 870730: 4,187 records in all.
-   Across all 121 agreements the drop covers 13,300 records in 27 agreements (codes in no HS version and the 2710
-   subheadings) or 32,444 records in 38 agreements (every code not valid in the agreement's HS version); either
-   moves the pooled shares by less than 0.05 percentage points. The scope is to be confirmed, and the drop is not
-   applied to the data yet.
+1. **The A1 screen of NAFTA and BOL_MEX is finished.** The screen re-reads one-sided 1s: pairs that only one of the two AI
+   coders coded 1. Claude screened the 780,936 pairs that no convention settles (16 December) and found 418,397 of them invalid. Codex
+   re-checked those blind (17 December) and agreed on 18,691. Two options adopted on 2 December turn 1 + uncertain into a
+   certain 1: **A**, a split with Claude 0 and Codex 1 that the Claude screener finds valid; **B1**, a pair both coders coded 1, one
+   with a known and one with a possible route. With them, the 1 + uncertain share of the two agreements fell from 45.3% to 28.7%.
+   No DV changed.
+2. **Professor Zhang answered six rule questions on that screen (21 December).** The main one: where a one-sided 1 rests on
+   combining two goods, it is certain only if a real product combines them. A search by text and HS code flagged 229,741 of the
+   357,948 option A pairs as falling under the six questions. In the *product check* they were re-judged or settled directly by
+   the answers (388 of them, stopped by the model's safety filter, were set to 1 + uncertain without a judgement). 6,935 stay
+   certain and 222,806 return to 1 + uncertain. Together with the code drop below, the 1 + uncertain share is now 27.6% in
+   NAFTA, 40.7% in BOL_MEX and 37.0% in both.
+3. **Pairs with an incorrect HS code are dropped (21 December).** Incorrect means a code that is in no HS edition, or one of the
+   19 non-WCO subheadings of 2710 in HS1992 and HS1996 files. A real code of another HS edition is kept. This removes
+   11,978 records in 24 agreements (9,097 in 22 of the final agreements, 2,881 in NAFTA and BOL_MEX).
+4. **Comparison with AIPNET (21 December):** see the section below.
 
-**Open:** the six rule questions on chemical pairs raised by the A1 screen of Run 4; 36 HS classification doubts from
-the same screen; Professor Zhang's question of 22–24 November on treating downstream siblings more expansively where
-only minimal processing separates them.
+**Still in force from 2 December 2026:** the delivered DV = 1 set is frozen. No later rule may turn a delivered 1
+(certain or uncertain) into 0. Pairs that both model families find clearly invalid stay DV = 1, uncertain = 1, with
+their own reason.
+
+**Open:**
+
+- A separate set of six rule questions, on chemical pairs (raised by the A1 screen on 29 November). Up to 124,113 certain 1s in
+  NAFTA (16.7% of its records), almost all with a chemical input, could be affected. If all became uncertain, the 1 + uncertain share
+  of NAFTA would be 44.3%.
+- Option A pairs that fall under the six answers of 21 December but were not flagged by the search, at least 264 (see
+  [`docs/RESULTS_2026_12_22.md`](docs/RESULTS_2026_12_22.md), section 7).
+- The final files of NAFTA and BOL_MEX.
+- HS classification doubts noted by the screeners.
+- Professor Zhang's question of 22–24 November on treating downstream siblings more expansively where only minimal
+  processing separates them.
 
 ## Decision rule in brief
 
@@ -69,7 +86,9 @@ Full text: [`docs/DECISION_RULE.md`](docs/DECISION_RULE.md) and the coder-facing
   feed, …) applies.
 - **Two coders.** Both 0 → 0. Both 1 → 1, uncertain if either rated the link only possible. A split → 1 + uncertain.
   Through Run 3 a split became 0 when both model families, screening blind, found the 1 clearly invalid. From
-  2 December 2026 no screen turns a delivered 1 into 0.
+  2 December 2026 no screen turns a delivered 1 into 0. In NAFTA and BOL_MEX only, options A and B1
+  (see the status above) make some of these pairs a certain 1; since 21 December, an option A pair that was found to fall
+  under the six questions also needs a real product and a kind of link that counts.
 - **Precedence.** Decisions of 1–4 November (I.10) > conventions of 28–30 October (I.9) > the workflow of 19 October
   (I.1–I.8).
 - **HS versions.** Each agreement is coded in its own HS version, without conversion (2 November 2026).
@@ -77,7 +96,8 @@ Full text: [`docs/DECISION_RULE.md`](docs/DECISION_RULE.md) and the coder-facing
 ## Workflow in brief
 
 Full description: [`docs/WORKFLOW.md`](docs/WORKFLOW.md). The formal workflow document sent to Professor Zhang is
-[`docs/RoO_coding_workflow_2026_12_02.pdf`](docs/RoO_coding_workflow_2026_12_02.pdf).
+[`docs/RoO_coding_workflow_2026_12_02.pdf`](docs/RoO_coding_workflow_2026_12_02.pdf). It gives the state of 2 December: the
+scope of the HS code drop and the product check were settled later.
 
 1. **Intake** (`01`): read each agreement's pair list, find its HS version from its codes, delete rows whose input is
    not an HS code (WO, any, 999999), and mark each code unchanged, renumbered or changed against HS2002.
@@ -88,7 +108,8 @@ Full description: [`docs/WORKFLOW.md`](docs/WORKFLOW.md). The formal workflow do
 4. **Combine and apply conventions** (`06`, `09` pass 1): agreement and kappa, the combining rule, and the
    conventions applied by rule. This writes the screen pool and the rescue pool.
 5. **Screens** (`11`): the rescue screen re-checks pairs a convention turned to 0. In the A1 screen, Claude screens
-   every unsettled one-sided 1, then Codex screens, blind, the pairs Claude found invalid.
+   every unsettled one-sided 1, then Codex screens, blind, the pairs Claude found invalid. In NAFTA and BOL_MEX, a
+   *product check* (`scripts/product_check/`) then asks whether a real product stands behind the 1s the screen made certain.
 6. **Final files** (`09` pass 2, `13`): one `.dta` and `.csv` per agreement, plus the run report and the list of
    1 + uncertain pairs.
 7. **Audit** (`07`, `07b`–`07d`): a stratified sample is coded by two new AI sessions, and August reviews every
@@ -115,8 +136,9 @@ Our strengths:
   (gpt-6.1-sol): each codes a pair without seeing the other's code, and pairs they split on (one 0, one 1) are
   screened.
 - **Reasons on record.** Every record shows the step that made it 0 or the production route that keeps it 1, and
-  whether a 1 is certain. The 6.2 million records coded directly by the two AI coders (36% of all; the others are
-  mostly copies of pairs coded earlier or coded by rule) also carry a one-line reason from each coder.
+  whether a 1 is certain. The 6.2 million records that hold the codes of both AI coders (35% of all: 3.5 million coded
+  directly and 2.8 million exact copies of such pairs) also carry a one-line reason from each coder. The others are mostly
+  copies of pairs coded earlier or coded by rule.
 
 Our weaknesses (AIPNET's strengths):
 
@@ -172,18 +194,22 @@ RoO_Dummy_Variable_Validation/
 ├── README.md                          this overview: status, decision rule, workflow, comparison with AIPNET, layout
 ├── docs/
 │   ├── WORKFLOW.md                    end-to-end workflow: batches, steps, scripts, screens, audit, delivered variables
-│   ├── DECISION_RULE.md               decision rule, combining rule, dated log of Professor Zhang's decisions
+│   ├── DECISION_RULE.md               decision rule, combining rule, dated log of decisions
+│   ├── RESULTS_2026_12_22.md          summary counts of 22 December 2026 (no pair-level data)
 │   ├── CODING_RULES_2026_11_04.md     full rules read by every coder, screener and auditor (I.1–I.10)
 │   └── RoO_coding_workflow_2026_12_02.pdf   formal workflow document (2 December 2026)
-├── prompts/                           prompts as used in Run 4 (the latest run)
+├── prompts/                           prompts as used in Run 4 (NAFTA and BOL_MEX)
 │   ├── Claude_AI_Coder_1_Prompt.md    AI coder 1 (Claude sub-agents, one per input file)
 │   ├── Codex_AI_Coder_2_Prompt.md     AI coder 2 (Codex), with the session table of Run 4
 │   ├── A1_Screen_Prompt.md            A1 screen, first screener (Claude)
 │   ├── A1_Screen_Prompt_codex.md      A1 screen, second screener (Codex, blind, without the coder's claim)
 │   ├── A1_Rescue_Prompt.md            rescue screen of pairs a convention turned to 0
+│   ├── Product_Check_Prompt.md        product check of the option A pairs (December 2026)
 │   └── AI_Audit_Prompt.md             independent AI audit
 └── scripts/
     ├── concordance/10_build_un_tables.py   UN correlation tables of every HS version against HS2002
+    ├── product_check/                 product check of NAFTA and BOL_MEX: pool, batches, scoring, result, interim files
+    ├── hs_drop/01_drop_incorrect_hs.py     drop of pairs with incorrect HS codes (21 December 2026)
     └── pipeline/                      the run scripts of Run 4 (see docs/WORKFLOW.md for each one)
         ├── 01_intake.py … 13_run_report.py     pipeline steps
         ├── config.py, conventions.py, policy_base.py, textile.py, dta_old.py   shared rule modules and helpers
@@ -192,8 +218,9 @@ RoO_Dummy_Variable_Validation/
         │   codex_screen_fixup_run4.py  Codex runners and session tables
 ```
 
-Paths in the prompts are written relative to `<ROO_PROJECT>`, the local project folder. The scripts find their
-folders relative to their own location. They expect the local working layout below and the data in it.
+Paths in the prompts are written relative to `<ROO_PROJECT>`, the local project folder. The pipeline scripts find their
+folders relative to their own location. The scripts in `product_check/` and `hs_drop/` were run in place in the project:
+`<ROO_PROJECT>` and `<SCRATCH>` stand for local folders. All of them expect the local working layout below and the data in it.
 
 ## Local working layout (not in this repository)
 

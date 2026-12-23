@@ -3,7 +3,7 @@
 > 中文说明（给 August）：
 > - Claude 先筛筛查文件；Codex 只筛 Claude 判 invalid 的对子（`input_codex/`，没有 `claim_reason`），看不到 Claude 的判断。两家都判 invalid 才改为 0。
 > - 会话按批次号分段（每段 16 批），31 个 SESSION，共 470 个文件（`_work/codex_screen_sessions.csv`）。Claude 每完成一批新文件，重跑 `11_screen.py codex` 和本脚本，表格会补上新文件。
-> - 终端：`cd` 到 `PTA_Run4`，运行 `_work/run_codex_screen.sh S4_001`。Claude 会话可以启动这个脚本（August 2026-11-11 授权，2026-11-26 "请在后台继续这两个AI的审查工作"）；Claude 不写、不改 Codex 的输出。
+> - 终端：`cd` 到 `PTA_Run4`，运行 `_work/run_codex_screen.sh S4_001`。Claude 会话可以启动这个脚本（August 已授权）；Claude 不写、不改 Codex 的输出。
 
 ## PROMPT
 

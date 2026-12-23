@@ -3,7 +3,8 @@
 How the RoO input → output dummy variable is coded for the 121 agreements, from the raw pair lists to the delivered
 files. The rules themselves are in [`DECISION_RULE.md`](DECISION_RULE.md) and
 [`CODING_RULES_2026_11_04.md`](CODING_RULES_2026_11_04.md). The formal version sent to Professor Zhang is
-[`RoO_coding_workflow_2026_12_02.pdf`](RoO_coding_workflow_2026_12_02.pdf). This file adds how the work is organised
+[`RoO_coding_workflow_2026_12_02.pdf`](RoO_coding_workflow_2026_12_02.pdf); it gives the state of 2 December, before the product
+check (section 5) and the final rule for dropped HS codes (section 8). This file adds how the work is organised
 in runs and which script does what. Script names refer to `scripts/pipeline/`.
 
 ## 1. Batches and runs
@@ -44,7 +45,10 @@ Each run folder (`PTA_RunN/`) holds its own copy of the prompts, `Coding_Rules_2
 | 9 | `11_screen.py build / check / codex / combine` | A1 screen of one-sided 1s (section 4) |
 | 10 | `09_apply_policy.py` (pass 2) | Final files `final/<PTA>_coded_<date>.dta` and `.csv`, `master_coded_final.csv`, `own_version_coded_final.csv` |
 | 11 | `13_run_report.py` | Run measures and the list of 1 + uncertain pairs |
-| 12 | `07_audit.py`, `07b`–`07d` | Audit (section 6) |
+| 12 | `07_audit.py`, `07b`–`07d` | Audit (section 7) |
+
+NAFTA and BOL_MEX also went through the product check of December 2026 (section 5) and have interim files instead of the final
+files of step 10.
 
 `tests_conventions.py` checks the November decisions against the workflow document's own examples (dolls, tractors,
 aluminium windows, steel stoves, cars → truck bodies, rails → tube fittings, live cattle → live fowls, and others).
@@ -78,21 +82,46 @@ names only a generic process role, is a parallel by-product, or is a case that a
 - For chemicals, a 1 stays whenever a specific role can be named (1 November 2026).
 
 **Run 4.** The pool has 780,936 pairs in 2,050 batches. Another 28,466 pairs are settled by a convention and not
-screened. By 2 December 2026 Claude had screened 494 batches (189,290 pairs) and found 92,366 invalid. Codex agreed
-on 4,939 of them.
+screened. Claude finished on 16 December 2026: 362,539 pairs valid, 418,397 invalid. Codex finished its blind re-check of
+the invalid pairs on 17 December and agreed on 18,691 of them.
 
 - `make_codex_screen_sessions_run4.py` builds Codex sessions of 16 batches each.
 - `codex_screen_fixup_run4.py` catches pairs a Claude screener turned invalid after Codex's input for that batch had
   been written.
 - **Change of 2 December 2026:** the Run 4 files were delivered before the screen and the delivered DV = 1 set is
   frozen. The screen therefore no longer turns pairs to 0. Pairs both families find invalid keep DV = 1 with
-  uncertain = 1 and are flagged. The screen's remaining use is to settle which uncertain 1s can become certain (open).
+  uncertain = 1 and their own `uncertain_reason` (`policy = P_A1_KEEP`).
+- **Option A** (`P_A1_AGREE`): a pair Claude coded 0 and Codex coded 1 that the Claude screener finds valid becomes a certain 1.
+  **Option B1** (`P_B1`): a pair both coders coded 1, one with a known and one with a possible route, becomes a certain 1.
+  `09_apply_policy.py` applies both only to NAFTA and BOL_MEX.
+- `11_screen.py combine --partial` and `09_apply_policy.py --preview --partial-screen` gave interim results while the screen
+  was running. They never write to `final/`.
 
 **Rescue screen.** When a convention applied by rule turns a 1 into 0, Claude checks the pair once for another
 specific route (component, ingredient, forward use). If one exists, the pair is 1 + uncertain (`A1_Rescue_Prompt.md`).
 Pairs that a convention's own example decides, and plastics → plastics pairs, are not reopened.
 
-## 5. Final files
+## 5. Product check (NAFTA and BOL_MEX, December 2026)
+
+After Professor Zhang's answers of 21 December ([`DECISION_RULE.md`](DECISION_RULE.md), section 8), the one-sided 1s that option A had
+made certain were checked once more. The question is narrow: does a real product stand behind the link, and what kind of
+link is it? Scripts: `scripts/product_check/`. Prompt: `prompts/Product_Check_Prompt.md`.
+
+| Order | Script | What it does |
+|---|---|---|
+| 1 | `01`, `03` | Search by text and HS code for the option A pairs that one of the six answers can touch (229,741 of 357,948). 1,491 are settled directly by the answers. The search is approximate: some concerned pairs were missed and are still certain 1 |
+| 2 | `04`, `05` | Pilot: three batches of 400 pairs, two or three judges each; the prompt then got its boundary cases |
+| 3 | `06`, `10` | Batches of 388 pairs plus the same 12 anchor pairs (pilot pairs on which all judges agreed, repeated in every batch to compare judges): 505 main batches, and 82 batches of the extension (31,680 machine-component claims whose wording the search had not flagged) |
+| 4 | `judge_batches.workflow.js` | One Claude judge (Opus 5.5) per batch. A judge sees the two goods and two short notes on the claimed link, not the six answers or what follows from its own answer |
+| 5 | `check.py`, `07`, `11` | Every row answered with valid values; the answers on the anchors compared across batches |
+| 6 | `08`, `09` | A pair stays certain only if the judge names a real product and the link is an ordinary part or material, or a refit into the same kind of product |
+| 7 | `12`, `13` | Second judgement of every pair kept, by a new blind judge, with returned pairs mixed in as controls. A pair stays certain only if both judges keep it |
+| 8 | `14`, `15` | Interim files: `uncertain`, `uncertain_reason` and `policy` (`P_PC_1U`) of the returned records, the drop of incorrect HS codes, and the marks of the finished Codex re-check. Each file is read back and compared cell by cell |
+
+One batch (388 pairs with TV sets and monitors as inputs) was stopped by the model's safety filter. It was not judged and is set to
+1 + uncertain.
+
+## 6. Final files
 
 One `.dta` and one `.csv` per agreement keep every original column, plus:
 
@@ -105,12 +134,12 @@ One `.dta` and one `.csv` per agreement keep every original column, plus:
 | `DV_excl_remelt` | Robustness version: 0 where the pair is 1 by direct remelting alone |
 | `uncertain`, `uncertain_reason` | 1 if the pair is 1 only at the "possible" level, with the reason |
 | `locked`, `step`, `route` | Same-good lock; the step that turned a pair to 0; the route that keeps a pair at 1 |
-| `source`, `copy_from`, `policy` | How the code was reached (exact_copy, ai_units, ai_sample, rule_textile); the decision that changed it |
+| `source`, `copy_from`, `policy` | How the code was reached (exact_copy, ai_units, ai_sample, rule, rule_textile); the decision that changed it |
 | `dv_ai1`, `dv_ai2`, `why_ai1`, `why_ai2` | Each AI coder's code and one-line reason |
 
 The delivered package also has DV summaries for each agreement and for all of them, in Chinese and English.
 
-## 6. Audit
+## 7. Audit
 
 A stratified sample is coded blind by two new AI sessions (`AI_Audit_Prompt.md`): one Claude, one Codex. August
 reviews every pair where they disagree with each other or with the final code (`07b` builds the Chinese review
@@ -122,10 +151,11 @@ value 1 + uncertain. Accuracy is weighted by stratum size, by pairs and by recor
 - Audit codes never change a final code pair by pair. Errors that form a group are corrected by rule in agreements
   not yet delivered.
 
-## 7. HS versions and code errors
+## 8. HS versions and code errors
 
 - Each agreement is coded in its own HS version; nothing is converted (2 November 2026).
 - A pair whose two codes are unchanged or renumbered against HS2002 (one-to-one in the UN table) takes the code of the
   HS2002 pair. Any other pair is coded on the agreement's own codes.
-- From 2 December 2026, pairs with a code that does not exist in the agreement's HS version are dropped from the
-  validation (see the README).
+- From 21 December 2026, a pair is dropped when its input or output code is in no HS edition, or is one of the 19 non-WCO
+  subheadings 2710.11–2710.99 in HS1992 and HS1996 files (`scripts/hs_drop/01_drop_incorrect_hs.py`). A real code that belongs to another HS edition than the
+  agreement's is kept. The drop removes 11,978 records in 24 agreements.

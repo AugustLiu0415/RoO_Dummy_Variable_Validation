@@ -398,12 +398,28 @@ def screen_pool(F, mask):
     return mask & (split | mm) & (F.DV.astype(int) == 1) & ~F.policy.str.contains(SETTLED)
 
 
-def apply_screen(F, mask, S, apply, vintage='HS2002'):
-    """A1: set to 0 the pairs both model families judged clearly invalid (S: vintage, input_hs6, output_hs6, step)"""
-    if S is None or not len(S):
-        return {'P_A1': (0, 0)}
-    s = S[S.vintage == vintage].set_index(['input_hs6', 'output_hs6'])
+def apply_screen(F, mask, S, apply, vintage='HS2002', agree=None, keep_ones=False):
+    """A1 (S: vintage, input_hs6, output_hs6, step = pairs both model families judged clearly invalid).
+    Old rule (keep_ones False): those pairs turn 0.
+    Rule of 2026-12-02 (keep_ones True; Prof. Zhang: no delivered DV=1, 1 + uncertain included, may turn 0; August: options A and B1, NAFTA and
+    BOL_MEX only): no pair turns 0. Pairs both families judged invalid stay 1 + uncertain and are marked P_A1_KEEP (own uncertain_reason).
+    Option A: a pair Claude coded 0 and Codex coded 1 that the Claude screener judged valid (agree: vintage, input_hs6, output_hs6) becomes
+    certain 1 (P_A1_AGREE). Claude 1 / Codex 0 pairs are not changed by A (the Claude screener only re-reads its own side's claim there)."""
     key = pd.MultiIndex.from_arrays([F.input_hs6, F.output_hs6])
-    hit = mask & pd.Series(key.isin(s.index), index=F.index)
-    step = pd.Series(s.step.reindex(key).values, index=F.index).fillna('3').astype(str)
-    return {'P_A1': apply(F, hit, 'P_A1', DV=0, uncertain=0, route='none', step=step)}
+    if not keep_ones:
+        if S is None or not len(S):
+            return {'P_A1': (0, 0)}
+        s = S[S.vintage == vintage].set_index(['input_hs6', 'output_hs6'])
+        hit = mask & pd.Series(key.isin(s.index), index=F.index)
+        step = pd.Series(s.step.reindex(key).values, index=F.index).fillna('3').astype(str)
+        return {'P_A1': apply(F, hit, 'P_A1', DV=0, uncertain=0, route='none', step=step)}
+    out = {'P_A1_KEEP': (0, 0), 'P_A1_AGREE': (0, 0)}
+    one = mask & (F.DV.astype(int) == 1)
+    if S is not None and len(S):
+        s = S[S.vintage == vintage].set_index(['input_hs6', 'output_hs6'])
+        out['P_A1_KEEP'] = apply(F, one & pd.Series(key.isin(s.index), index=F.index), 'P_A1_KEEP', DV=1, uncertain=1)
+    if agree is not None and len(agree):
+        a = agree[agree.vintage == vintage].set_index(['input_hs6', 'output_hs6'])
+        hit = one & pd.Series(key.isin(a.index), index=F.index) & (F.dv_ai1 == '0') & (F.dv_ai2 == '1') & ~F.policy.str.contains('P_A1_KEEP')
+        out['P_A1_AGREE'] = apply(F, hit, 'P_A1_AGREE', DV=1, uncertain=0)
+    return out

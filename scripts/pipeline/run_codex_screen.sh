@@ -7,7 +7,7 @@
 # One session at a time. Run under caffeinate so the Mac does not sleep. A log per attempt in _work/codex_logs/.
 set -u
 RUN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-CODEX=/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex
+CODEX=/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex; [ -x "$CODEX" ] || CODEX=/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex   # 2026-12-06: use whichever app holds the CLI (Codex.app on 12-04, ChatGPT.app again on 12-06); backups .bak_20261204_cli_path, .bak_20261206_cli_path
 PY=/usr/local/bin/python3
 LOGS="$RUN_DIR/_work/codex_logs/screen"
 TABLE="$RUN_DIR/_work/codex_screen_sessions.csv"   # session,mode,file  (one row per file, in order; mode first or second)

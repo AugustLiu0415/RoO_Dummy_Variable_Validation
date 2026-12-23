@@ -30,6 +30,8 @@ order: the first screener (Codex) reads the full input file with claim_reason, t
   claude2     ai_coders/screen_a1/input_claude2/screen_batch_NN.csv: the pairs Codex found invalid in a finished swapped batch, without claim_reason
   check claude2 <stem>      Claude's output in ai_coders/screen_a1/claude2/
   combine     both orders: pairs invalid for both families
+
+  combine --partial   the batches finished so far, written to _work/coded/partial/ (see _work/Workflow_Rule_2026_12_02.md)
 """
 import json
 import os
@@ -229,7 +231,22 @@ def claude2_inputs():
     print(f'{n} pairs Codex found invalid written to {DIR / "input_claude2"} (new files only); Codex not finished: {len(waiting)} batches')
 
 
-def combine():
+def finished(who, src, stems=None):
+    """item ids of the batches whose output is complete and passes the check"""
+    done = set()
+    for f in sorted((DIR / src).glob('screen_batch_*.csv')):
+        if stems is not None and f.stem not in stems:
+            continue
+        o = DIR / who / f.name
+        if o.exists():
+            d = pd.read_csv(f, dtype=str, keep_default_na=False)
+            if not problems(d, pd.read_csv(o, dtype=str, keep_default_na=False)):
+                done |= set(d.item_id)
+    return done
+
+
+def combine(partial=False):
+    # Run 4 rule of 2026-12-02: see _work/Workflow_Rule_2026_12_02.md (screen_agree.csv for option A; screen_final.csv is only a marker)
     K = pd.read_csv(CODED / f'screen_key{SFX}.csv', dtype=str).set_index('item_id')
     C, X = verdicts('claude'), verdicts('codex')
     swap = set(swapped())
@@ -237,17 +254,37 @@ def combine():
                        for f in sorted((DIR / 'input').glob('screen_batch_*.csv'))]).set_index('item_id').batch
     assert set(where.index) == set(K.index), 'input batches and key differ'
     normal, swapped_items = set(where.index[~where.isin(swap)]), set(where.index[where.isin(swap)])
+    out_dir = CODED / 'partial' if partial else CODED
+    pending = {}
+    if partial:   # finished Claude batches only; a Claude invalid without a Codex verdict yet is not marked
+        normal = normal & finished('claude', 'input', set(where[~where.isin(swap)]))
+        C = C.loc[sorted(normal)]
+        X = X[X.index.isin(normal)]
+        swapped_items = swapped_items & finished('codex_full', 'input', swap)
+        out_dir.mkdir(exist_ok=True)
     # Claude first, Codex second
     assert set(C.index) == normal, 'Claude screen incomplete (batches in Claude-first order)'
     inv_c = set(C.index[C.verdict == 'invalid'])
-    assert inv_c <= set(X.index), 'Codex has not screened every pair Claude found invalid'
+    if partial:
+        pending['claude_invalid_without_codex_verdict'] = len(inv_c - set(X.index))
+    else:
+        assert inv_c <= set(X.index), 'Codex has not screened every pair Claude found invalid'
     both1 = inv_c & set(X.index[X.verdict == 'invalid'])
     # Codex first, Claude second (swapped batches)
     XF, C2 = verdicts('codex_full'), verdicts('claude2')
+    if partial:
+        XF = XF[XF.index.isin(swapped_items)]
     assert set(XF.index) == swapped_items, 'Codex screen of the swapped batches incomplete'
     inv_x = set(XF.index[XF.verdict == 'invalid'])
-    assert inv_x <= set(C2.index), 'Claude has not screened every pair Codex found invalid'
+    if partial:
+        pending['codex_invalid_without_claude_verdict'] = len(inv_x - set(C2.index))
+    else:
+        assert inv_x <= set(C2.index), 'Claude has not screened every pair Codex found invalid'
     both2 = inv_x & set(C2.index[C2.verdict == 'invalid'])
+    # option A (rule of 2026-12-02): Claude 0 / Codex 1 pairs the Claude screener judged valid (first screener in the normal order, second in the swapped)
+    c01 = set(K.index[(K.dv_ai1 == '0') & (K.dv_ai2 == '1')])
+    agree = sorted((set(C.index[C.verdict == 'valid']) | set(C2.index[C2.verdict == 'valid'] if len(C2) else [])) & c01)
+    K.loc[agree, ['vintage', 'input_hs6', 'output_hs6']].reset_index().rename(columns={'index': 'item_id'}).to_csv(out_dir / f'screen_agree{SFX}.csv', index=False)
     b1, b2 = sorted(both1), sorted(both2)
     out = pd.concat([
         K.loc[b1, ['vintage', 'input_hs6', 'output_hs6']].assign(step=X.loc[b1, 'step'].values, reason_claude=C.loc[b1, 'reason'].values,
@@ -255,15 +292,18 @@ def combine():
         K.loc[b2, ['vintage', 'input_hs6', 'output_hs6']].assign(step=C2.loc[b2, 'step'].values, reason_claude=C2.loc[b2, 'reason'].values,
                                                                  reason_codex=XF.loc[b2, 'reason'].values, order='codex_first')])
     both = b1 + b2
-    out.reset_index().rename(columns={'index': 'item_id'}).to_csv(CODED / f'screen_final{SFX}.csv', index=False)
-    rep = {'pool': len(K), 'claude_first': {'pairs': len(normal), 'claude_invalid': len(inv_c), 'codex_invalid_of_those': len(both1)},
+    out.reset_index().rename(columns={'index': 'item_id'}).to_csv(out_dir / f'screen_final{SFX}.csv', index=False)
+    rep = {'partial': partial, 'pending': pending, 'pool': len(K), 'screened_pairs': len(normal) + len(swapped_items),
+           'screened_records': int(K.loc[sorted(normal | swapped_items), 'n_records'].astype(int).sum()),
+           'rule_2026_12_02': {'agree_pairs_claude0_codex1_valid': len(agree), 'agree_records': int(K.loc[agree, 'n_records'].astype(int).sum())},
+           'claude_first': {'pairs': len(normal), 'claude_invalid': len(inv_c), 'codex_invalid_of_those': len(both1)},
            'codex_first': {'batches': len(swap), 'pairs': len(swapped_items), 'codex_invalid': len(inv_x), 'claude_invalid_of_those': len(both2)},
            'claude_invalid': len(inv_c), 'codex_invalid_of_those': len(both1), 'codex_valid_of_those': len(inv_c) - len(both1),
            'both_invalid': len(both), 'records_both_invalid': int(K.loc[both, 'n_records'].astype(int).sum()),
            'by_class': {c: {'pool': int((K.pool_class == c).sum()),
                             'both_invalid': int(K.loc[both].pool_class.eq(c).sum())}
                         for c in sorted(K.pool_class.unique())}}
-    json.dump(rep, open(CODED / f'screen_report{SFX}.json', 'w'), indent=1, default=str)
+    json.dump(rep, open(out_dir / f'screen_report{SFX}.json', 'w'), indent=1, default=str)
     print(json.dumps(rep, indent=1, default=str))
 
 
@@ -390,7 +430,7 @@ if __name__ == '__main__':
     elif cmd == 'claude2':
         claude2_inputs()
     elif cmd == 'combine':
-        combine()
+        combine(partial='--partial' in sys.argv[2:])
     elif cmd == 'rescue_build':
         rescue_build()
     elif cmd == 'rescue_add':

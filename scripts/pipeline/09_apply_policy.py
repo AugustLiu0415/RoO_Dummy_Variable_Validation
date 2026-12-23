@@ -32,7 +32,20 @@ if PREVIEW:
     FINAL = CODED / 'preview'
 POOLS = FINAL if PREVIEW else CODED
 POSSIBLE = 'AI coder: possible (basis)'                  # written by 06_combine.py
-SCREENS = [CODED / 'screen_final.csv']                   # A1 screen: pairs both families judged clearly invalid
+# Rule of 2026-12-02 (meeting with Prof. Zhang; options A and B1 adopted by August for NAFTA and BOL_MEX only):
+# no delivered DV=1 (1 + uncertain included) turns 0; the A1 screen keeps both-invalid pairs at 1 + uncertain (P_A1_KEEP);
+# A: Claude 0 / Codex 1 pair the Claude screener judged valid -> certain 1 (P_A1_AGREE); B1: both coders 1, one basis known and one
+# possible -> certain 1 (P_B1). Only for these two agreements; the other 119 keep their delivered values. Copies keep their source code.
+RULE_1202_PTAS = {'RoO_NAFTA', 'BOL_MEX'}
+RULE_1202 = bool(PTAS) and set(PTAS) <= RULE_1202_PTAS
+if set(PTAS) & RULE_1202_PTAS and not RULE_1202:
+    sys.exit(f'the rule of 2026-12-02 applies only to {sorted(RULE_1202_PTAS)}: run them apart from {sorted(set(PTAS) - RULE_1202_PTAS)}')
+PARTIAL_SCREEN = '--partial-screen' in sys.argv           # interim: screen results of the finished batches (11_screen.py combine --partial)
+SCREEN_DIR = CODED / 'partial' if PARTIAL_SCREEN else CODED
+SCREENS = [SCREEN_DIR / 'screen_final.csv']              # A1 screen: pairs both families judged clearly invalid
+AGREE = SCREEN_DIR / 'screen_agree.csv'                  # A1 screen: Claude 0 / Codex 1 pairs the Claude screener judged valid (option A)
+KEEP_REASON = 'AI coders disagree; both model families judged the 1 clearly invalid in the A1 screen (kept at 1, rule of 2026-12-02)'
+POSSIBLE_REASON = 'AI coders: technically possible, no known route (basis possible)'
 RESCUE = CODED / 'screen_rescue.csv'                     # pairs a convention set to 0 with another specific route (rescue screen)
 REVIEW = CODED / 'reviewer_undecided.csv'                # hs_vintage,input_hs6,output_hs6: rules do not settle and the reviewer cannot decide (3-4 November)
 MAINLY = Path(os.environ.get('ROO_TEST_MAINLY', RUN1 / '_work/coded/mainly_combined.csv'))
@@ -56,6 +69,10 @@ def own_fish_sets(codes, vintage, T, not_re):
 def read_screens():
     parts = [pd.read_csv(f, dtype=str, keep_default_na=False) for f in SCREENS if f.exists()]
     return pd.concat(parts, ignore_index=True) if parts else None
+
+
+def read_agree():
+    return pd.read_csv(AGREE, dtype=str, keep_default_na=False) if RULE_1202 and AGREE.exists() else None
 
 
 def read_mainly():
@@ -112,7 +129,7 @@ def policies(F, A, L, T, vintage='HS2002'):
     settled = split1 & ~pool & F.policy.str.contains('P_Q3E_other|P_Q1_1')
     F['screen_pool'] = np.where(pool, 1, np.where(settled, 2, 0))
     F['pool_class'] = np.where(pool, 'A1', np.where(settled, np.where(F.policy.str.contains('P_Q3E_other'), 'settled_P_Q3E_other', 'settled_P_Q1_1'), ''))
-    pol.update(CV.apply_screen(F, pool | (settled & SCREEN_SETTLED), read_screens(), apply, vintage))
+    pol.update(CV.apply_screen(F, pool | (settled & SCREEN_SETTLED), read_screens(), apply, vintage, agree=read_agree(), keep_ones=RULE_1202))
     # the rules do not settle and the reviewer cannot decide: 1 + uncertain (Prof. Zhang, 3 and 4 November)
     if REVIEW.exists():
         Rv = pd.read_csv(REVIEW, dtype=str, keep_default_na=False)
@@ -122,17 +139,21 @@ def policies(F, A, L, T, vintage='HS2002'):
     # uncertain_reason of the new pairs: the categories of PTA 6-15, plus the decisions of 3-4 November
     dis = new & both & (F.dv_ai1 != F.dv_ai2)
     cat = np.select(
-        [F.uncertain == 0, F.policy.str.contains('P_REVIEW'), rid == 'T_BLEND_MINOR', rid == 'T_CONSTITUENT', rid.isin(P25.UNC_A), F.policy.str.contains('P_FISH'), F.policy.str.contains('P_MEAT1'),
+        [F.uncertain == 0, F.policy.str.contains('P_REVIEW'), F.policy.str.contains('P_A1_KEEP'), rid == 'T_BLEND_MINOR', rid == 'T_CONSTITUENT', rid.isin(P25.UNC_A), F.policy.str.contains('P_FISH'), F.policy.str.contains('P_MEAT1'),
          F.policy.str.contains('P_MM_split'), F.policy.str.contains('P_MM_other'),
          F.policy.str.contains('P_Q3E_other'), F.policy.str.contains('P_Q2C') | F.policy.str.contains('P_2CFLAG'), F.policy.str.contains('P_RESCUE'),
          dis & ((F.route_ai1 == 'sibling_intermediate') | (F.route_ai2 == 'sibling_intermediate')), dis, prev == POSSIBLE],
-        ['', REVIEW_REASON, 'fabrics of different main fibres sharing a minor fibre (convention of 2026-10-30)', 'minor constituent of a garment or made-up: other fibre or construction',
+        ['', REVIEW_REASON, KEEP_REASON, 'fabrics of different main fibres sharing a minor fibre (convention of 2026-10-30)', 'minor constituent of a garment or made-up: other fibre or construction',
          'minor constituent of a yarn or fabric: other fibre', 'possible feed (rock lobster)', 'other meat or offal rendered into feed for beef (3 November)',
          'the coders differ on whether the input is mainly of the material (4 November)', 'remelting is no route (input not mainly of the material), one coder named another route (4 November)',
          'remelting into another primary or semi-finished form (convention of 2026-10-30)', 'same-material intermediate of another heading, or another compound (convention of 2026-10-30)',
-         'route excluded by a convention, another route possible (rescue screen)', 'AI coders disagree: sibling or backward', 'AI coders, or the model and the textile rules, disagree', 'AI coders: technically possible, no known route (basis possible)'],
+         'route excluded by a convention, another route possible (rescue screen)', 'AI coders disagree: sibling or backward', 'AI coders, or the model and the textile rules, disagree', POSSIBLE_REASON],
         'other')
     F['uncertain_reason'] = np.where(new, cat, F.uncertain_reason)
+    if RULE_1202:   # option B1 (2026-12-02): both coders 1, one basis known and one possible, no other reason -> certain 1
+        kp = ((F.basis_ai1 == 'known') & (F.basis_ai2 == 'possible')) | ((F.basis_ai1 == 'possible') & (F.basis_ai2 == 'known'))
+        b1 = nc & (F.dv_ai1 == '1') & (F.dv_ai2 == '1') & (F.DV == 1) & (F.uncertain == 1) & (F.uncertain_reason == POSSIBLE_REASON) & kp
+        pol['P_B1'] = apply(F, b1, 'P_B1', uncertain=0, uncertain_reason='')
     return pol
 
 
@@ -173,7 +194,8 @@ def main():
     FINAL.mkdir(parents=True, exist_ok=True)
     L = pd.read_csv(LABELS_PTA1, dtype=str, keep_default_na=False)
     rep = {'decisions': 'Prof. Zhang 2026-10-19; conventions of 2026-10-30, 2026-11-01; answers of 2026-11-02, 11-03; meeting of 2026-11-04 (Coding_Rules_2026_11_04.md I.9, I.10)',
-           'date': DATE, 'mainly_material': MAINLY.exists(), 'screen_files': [str(f) for f in SCREENS if f.exists()], 'rescue_file': RESCUE.exists()}
+           'date': DATE, 'mainly_material': MAINLY.exists(), 'screen_files': [str(f) for f in SCREENS if f.exists()], 'rescue_file': RESCUE.exists(),
+           'rule_2026_12_02': {'applied': RULE_1202, 'ptas': sorted(RULE_1202_PTAS), 'partial_screen': PARTIAL_SCREEN, 'agree_file': str(AGREE) if RULE_1202 and AGREE.exists() else ''}}
 
     # ---- HS2002 pairs
     F = pd.read_csv(CODED / 'master_coded_combined.csv', dtype=str, keep_default_na=False)
