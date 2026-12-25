@@ -95,9 +95,9 @@ Full text: [`docs/DECISION_RULE.md`](docs/DECISION_RULE.md) and the coder-facing
 
 ## Workflow in brief
 
-Full description: [`docs/WORKFLOW.md`](docs/WORKFLOW.md). The formal workflow document sent to Professor Zhang is
-[`docs/RoO_coding_workflow_2026_12_02.pdf`](docs/RoO_coding_workflow_2026_12_02.pdf). It gives the state of 2 December: the
-scope of the HS code drop and the product check were settled later.
+Full description: [`docs/WORKFLOW.md`](docs/WORKFLOW.md). The formal workflow document for Professor Zhang is
+[`docs/RoO_coding_workflow_2026_12_24.pdf`](docs/RoO_coding_workflow_2026_12_24.pdf) (24 December 2026). It includes the product
+check and the HS code drop, and lists the points that are still open.
 
 1. **Intake** (`01`): read each agreement's pair list, find its HS version from its codes, delete rows whose input is
    not an HS code (WO, any, 999999), and mark each code unchanged, renumbered or changed against HS2002.
@@ -197,7 +197,7 @@ RoO_Dummy_Variable_Validation/
 │   ├── DECISION_RULE.md               decision rule, combining rule, dated log of decisions
 │   ├── RESULTS_2026_12_22.md          summary counts of 22 December 2026 (no pair-level data)
 │   ├── CODING_RULES_2026_11_04.md     full rules read by every coder, screener and auditor (I.1–I.10)
-│   └── RoO_coding_workflow_2026_12_02.pdf   formal workflow document (2 December 2026)
+│   └── RoO_coding_workflow_2026_12_24.pdf   formal workflow document (24 December 2026)
 ├── prompts/                           prompts as used in Run 4 (NAFTA and BOL_MEX)
 │   ├── Claude_AI_Coder_1_Prompt.md    AI coder 1 (Claude sub-agents, one per input file)
 │   ├── Codex_AI_Coder_2_Prompt.md     AI coder 2 (Codex), with the session table of Run 4
@@ -231,6 +231,7 @@ folders relative to their own location. The scripts in `product_check/` and `hs_
     ├── PTA_1, PTA_2_5, PTA_6_10, PTA_11_15     first batches (coded before Round 1)
     ├── PTA_Workflow_11_04/            Round 1 plan and prompts of 4 November 2026
     ├── PTA_Workflow_12_02/            workflow document of 2 December 2026
+    ├── PTA_Workflow_12_24/            workflow document of 24 December 2026
     ├── PTA_Run1 … PTA_Run5/           Round 1 runs; each holds prompts, Coding_Rules, _work/ (scripts), ai_coders/, final/
     ├── PTA1_121_Delivery/             files delivered to Professor Zhang (.dta per agreement, DV summaries CN/EN)
     └── PTA_Target_Check/              checks against the DV = 1 > 60% and 1 + uncertain < 15% targets
