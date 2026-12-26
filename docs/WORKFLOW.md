@@ -4,7 +4,8 @@ How the RoO input → output dummy variable is coded for the 121 agreements, fro
 files. The rules themselves are in [`DECISION_RULE.md`](DECISION_RULE.md) and
 [`CODING_RULES_2026_11_04.md`](CODING_RULES_2026_11_04.md). The formal version for Professor Zhang is
 [`RoO_coding_workflow_2026_12_25.pdf`](RoO_coding_workflow_2026_12_25.pdf) (25 December 2026); it includes the product check
-(section 5) and the final rule for dropped HS codes (section 8). This file adds how the work is organised
+(section 5) and the final rule for dropped HS codes (section 8), but was written before the final files of NAFTA and
+BOL_MEX (26 December). This file adds how the work is organised
 in runs and which script does what. Script names refer to `scripts/pipeline/`.
 
 ## 1. Batches and runs
@@ -47,8 +48,8 @@ Each run folder (`PTA_RunN/`) holds its own copy of the prompts, `Coding_Rules_2
 | 11 | `13_run_report.py` | Run measures and the list of 1 + uncertain pairs |
 | 12 | `07_audit.py`, `07b`–`07d` | Audit (section 7) |
 
-NAFTA and BOL_MEX also went through the product check of December 2026 (section 5) and have interim files instead of the final
-files of step 10.
+NAFTA and BOL_MEX also went through the product check of December 2026 (section 5). Their final files were made from
+the files of that check (see the end of section 5), not by step 10.
 
 `tests_conventions.py` checks the November decisions against the workflow document's own examples (dolls, tractors,
 aluminium windows, steel stoves, cars → truck bodies, rails → tube fittings, live cattle → live fowls, and others).
@@ -120,6 +121,12 @@ link is it? Scripts: `scripts/product_check/`. Prompt: `prompts/Product_Check_Pr
 
 One batch (388 pairs with TV sets and monitors as inputs) was stopped by the model's safety filter. It was not judged and is set to
 1 + uncertain.
+
+**Final files (26 December 2026).** The final files of NAFTA and BOL_MEX hold the data of the interim files of 25 December: the
+files of step 8 with the two updates of the uncertain flag of that day ([`README.md`](../README.md), "What changed since 2 December 2026", point 5). Each
+final file was read back and compared with its source cell by cell. Against the files of 22 November, before the A1 screen, no DV
+changed in any record that is kept; 1,425 NAFTA and 1,456 BOL_MEX records with an incorrect HS code were dropped. The scripts of
+25 and 26 December are not in this repository.
 
 ## 6. Final files
 
