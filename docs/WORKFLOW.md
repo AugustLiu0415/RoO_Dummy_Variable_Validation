@@ -109,7 +109,7 @@ link is it? Scripts: `scripts/product_check/`. Prompt: `prompts/Product_Check_Pr
 
 | Order | Script | What it does |
 |---|---|---|
-| 1 | `01`, `03` | Search by text and HS code for the option A pairs that one of the six answers can touch (229,741 of 357,948). 1,491 are settled directly by the answers. The search is approximate: some concerned pairs were missed and are still certain 1 |
+| 1 | `01`, `03` | Search by text and HS code for the option A pairs that one of the six answers can touch (229,741 of 357,948). 1,491 are settled directly by the answers. The search is approximate: 832 refits it had missed were judged on 25 December, by two blind judges each: 67 stay certain, 765 return |
 | 2 | `04`, `05` | Pilot: three batches of 400 pairs, two or three judges each; the prompt then got its boundary cases |
 | 3 | `06`, `10` | Batches of 388 pairs plus the same 12 anchor pairs (pilot pairs on which all judges agreed, repeated in every batch to compare judges): 505 main batches, and 82 batches of the extension (31,680 machine-component claims whose wording the search had not flagged) |
 | 4 | `judge_batches.workflow.js` | One Claude judge (Opus 5.5) per batch. A judge sees the two goods and two short notes on the claimed link, not the six answers or what follows from its own answer |

@@ -12,23 +12,23 @@ and samples are audited. All codes are AI-assisted; they are not expert hand-cod
 **Data are not in this repository.** The RoO pair lists belong to Professor Zhang, and the coded `.dta` files are
 delivered to him directly. This repository holds the workflow, the decision rule, the prompts and the scripts.
 
-## Current status (22 December 2026)
+## Current status (25 December 2026)
 
 All 121 agreements are coded: 17,550,106 input → output records after pairs with incorrect HS codes were dropped.
-Pooled over all records, DV = 1 for 60.2%, and 16.4% of all records are 1 + uncertain. 119 agreements are final;
-NAFTA and BOL_MEX are interim. Detailed counts: [`docs/RESULTS_2026_12_22.md`](docs/RESULTS_2026_12_22.md).
+Pooled over all records, DV = 1 for 60.2%, and 16.5% of all records are 1 + uncertain. 119 agreements are final;
+NAFTA and BOL_MEX are interim. Detailed counts: [`docs/RESULTS_2026_12_25.md`](docs/RESULTS_2026_12_25.md).
 
 | Batch | Agreements | Records | DV = 1 | 1 + uncertain | Status |
 |---|---:|---:|---:|---:|---|
-| PTA 1–5 | 5 | 1,099,319 | 65.0% | 7.1% | Final |
-| PTA 6–10 | 5 | 1,170,437 | 68.8% | 10.4% | Final |
+| PTA 1–5 | 5 | 1,099,319 | 65.0% | 7.4% | Final |
+| PTA 6–10 | 5 | 1,170,437 | 68.8% | 10.6% | Final |
 | PTA 11–15 | 5 | 136,392 | 46.3% | 19.2% | Final; audited (303 pairs) |
-| Round 1, Run 1 | 35 | 2,501,185 | 65.4% | 10.7% | Final |
-| Round 1, Run 2 | 35 | 3,169,096 | 53.7% | 11.3% | Final |
-| Round 1, Run 3 | 33 | 6,809,285 | 58.4% | 15.2% | Final |
-| Round 1, Run 4 (NAFTA, BOL_MEX) | 2 | 2,664,339 | 62.5% | 37.0% | Interim, 22 December |
+| Round 1, Run 1 | 35 | 2,501,185 | 65.4% | 10.9% | Final |
+| Round 1, Run 2 | 35 | 3,169,096 | 53.7% | 11.5% | Final |
+| Round 1, Run 3 | 33 | 6,809,285 | 58.4% | 15.3% | Final |
+| Round 1, Run 4 (NAFTA, BOL_MEX) | 2 | 2,664,339 | 62.5% | 37.1% | Interim, 25 December |
 | Round 1, Run 5 (TUR_EC) | 1 | 53 | 79.2% | 13.2% | Final (all pairs copied from earlier agreements) |
-| **Total** | **121** | **17,550,106** | **60.2%** | **16.4%** | |
+| **Total** | **121** | **17,550,106** | **60.2%** | **16.5%** | |
 
 **What changed since 2 December 2026:**
 
@@ -42,12 +42,19 @@ NAFTA and BOL_MEX are interim. Detailed counts: [`docs/RESULTS_2026_12_22.md`](d
    combining two goods, it is certain only if a real product combines them. A search by text and HS code flagged 229,741 of the
    357,948 option A pairs as falling under the six questions. In the *product check* they were re-judged or settled directly by
    the answers (388 of them, stopped by the model's safety filter, were set to 1 + uncertain without a judgement). 6,935 stay
-   certain and 222,806 return to 1 + uncertain. Together with the code drop below, the 1 + uncertain share is now 27.6% in
+   certain and 222,806 return to 1 + uncertain. Together with the code drop below, the 1 + uncertain share was then 27.6% in
    NAFTA, 40.7% in BOL_MEX and 37.0% in both.
 3. **Pairs with an incorrect HS code are dropped (21 December).** Incorrect means a code that is in no HS edition, or one of the
    19 non-WCO subheadings of 2710 in HS1992 and HS1996 files. A real code of another HS edition is kept. This removes
    11,978 records in 24 agreements (9,097 in 22 of the final agreements, 2,881 in NAFTA and BOL_MEX).
 4. **Comparison with AIPNET (21 December):** see the section below.
+5. **Two updates of the uncertain flag (25 December).** Fabrics of different main fibres that share a minor fibre are now 1 + uncertain
+   also where the code was copied from the ASEAN–Japan labels (26,476 records in 41 agreements). Of 832 refits that the search
+   of the product check had missed, 765 return to 1 + uncertain. The share is now 27.7% in NAFTA, 40.8% in BOL_MEX and
+   37.1% in both. No DV changed.
+6. **Three points closed (25 December).** Option A is kept, for NAFTA and BOL_MEX only. The present 1 + uncertain share is accepted.
+   Pairs with a chemical input keep their flag under option A; a stricter reading was tested on 800 pairs and not adopted
+   (see [`docs/RESULTS_2026_12_25.md`](docs/RESULTS_2026_12_25.md), section 7).
 
 **Still in force from 2 December 2026:** the delivered DV = 1 set is frozen. No later rule may turn a delivered 1
 (certain or uncertain) into 0. Pairs that both model families find clearly invalid stay DV = 1, uncertain = 1, with
@@ -55,11 +62,6 @@ their own reason.
 
 **Open:**
 
-- A separate set of six rule questions, on chemical pairs (raised by the A1 screen on 29 November). Up to 124,113 certain 1s in
-  NAFTA (16.7% of its records), almost all with a chemical input, could be affected. If all became uncertain, the 1 + uncertain share
-  of NAFTA would be 44.3%.
-- Option A pairs that fall under the six answers of 21 December but were not flagged by the search, at least 264 (see
-  [`docs/RESULTS_2026_12_22.md`](docs/RESULTS_2026_12_22.md), section 7).
 - The final files of NAFTA and BOL_MEX.
 - HS classification doubts noted by the screeners.
 - Professor Zhang's question of 22–24 November on treating downstream siblings more expansively where only minimal
@@ -195,7 +197,7 @@ RoO_Dummy_Variable_Validation/
 ├── docs/
 │   ├── WORKFLOW.md                    end-to-end workflow: batches, steps, scripts, screens, audit, delivered variables
 │   ├── DECISION_RULE.md               decision rule, combining rule, dated log of decisions
-│   ├── RESULTS_2026_12_22.md          summary counts of 22 December 2026 (no pair-level data)
+│   ├── RESULTS_2026_12_25.md          summary counts of 25 December 2026 (no pair-level data)
 │   ├── CODING_RULES_2026_11_04.md     full rules read by every coder, screener and auditor (I.1–I.10)
 │   └── RoO_coding_workflow_2026_12_25.pdf   formal workflow document (25 December 2026)
 ├── prompts/                           prompts as used in Run 4 (NAFTA and BOL_MEX)

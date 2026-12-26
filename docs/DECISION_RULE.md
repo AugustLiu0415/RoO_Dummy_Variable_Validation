@@ -100,12 +100,15 @@ uncertain = 1. It is never turned to 0 for being uncertain, in coding or as an a
 | 2026-12-21 | Six answers on the A1 screen of NAFTA and BOL_MEX (section 8): where a one-sided 1 rests on combining two goods, it is certain only if a real product combines them, and five narrower kinds of links are settled. Chemical routes are not covered. DV does not change |
 | 2026-12-21 | Incorrect HS codes: a pair is dropped when a code is in no HS edition, or is one of the 19 non-WCO subheadings 2710.11–2710.99 in HS1992 and HS1996 files. A real code of another HS edition than the agreement's is kept. Five of the 19 numbers also exist in later editions with another meaning; they are dropped too (August) |
 | 2026-12-22 | (August) Product check: a pair the first judge keeps is judged again; it stays certain only if both judges keep it. One batch of 388 pairs that the model's safety filter stopped is set to 1 + uncertain without a judgement |
+| 2026-12-25 | Option A is kept, for NAFTA and BOL_MEX only. The present 1 + uncertain share is accepted; no rule is changed to bring it below 15% |
+| 2026-12-25 | The blended-fabric rule of 30 October (1 + uncertain) is applied to the pairs copied from the ASEAN–Japan labels: 744 pairs, 26,476 records. 832 refits that the search of the product check had missed are judged: 765 return to 1 + uncertain |
+| 2026-12-25 | (August) Chemical pairs of NAFTA and BOL_MEX keep their flag under option A. A stricter reading was tested on 800 pairs and not adopted |
 
 ## 7. Reducing 1 + uncertain (2 December 2026)
 
 Ways to reduce 1 + uncertain without turning any 1 into 0 were proposed for Run 4. Options A and B1 are adopted, for
 pairs coded in NAFTA and BOL_MEX only; pairs they copy from earlier agreements keep their source code, and the other
-119 agreements keep their delivered values. B2 and C are not adopted; the questions behind D are still open.
+119 agreements keep their delivered values. B2 and C are not adopted; D was closed on 25 December without a change.
 
 | Option | What becomes a certain 1 | Status |
 |---|---|---|
@@ -113,11 +116,11 @@ pairs coded in NAFTA and BOL_MEX only; pairs they copy from earlier agreements k
 | B1. One coder gave a known route | Both coders coded 1, one with a known route and one only possible. Both possible stays 1 + uncertain | Adopted (NAFTA, BOL_MEX) |
 | B2. Both coders said 1 | Every pair both coders coded 1, whatever the basis | Not adopted |
 | C. Uncertainty set by rule | Same-material intermediates, minor textile constituents, remelting levels and the open ASEAN–Japan cases. Only Professor Zhang can change these conventions | Not adopted |
-| D. The six screen questions on chemicals | Each question decides between a certain 1 and 1 + uncertain (no longer 0) for its class of pairs | Open (22 December) |
+| D. The six screen questions on chemicals | Each question decides between a certain 1 and 1 + uncertain (no longer 0) for its class of pairs | Closed on 25 December: the pairs stay under option A |
 
 On the finished A1 screen (16 December 2026), options A and B1 cut 1 + uncertain in the two agreements by 443,985
 records (A 359,459, B1 84,526), from 45.3% to 28.7%, and leave DV unchanged. The product check below returned 224,031 of
-the option A records to 1 + uncertain.
+the option A records to 1 + uncertain, and 765 more on 25 December.
 
 ## 8. Product check of NAFTA and BOL_MEX (21–22 December 2026)
 
@@ -136,4 +139,4 @@ stays 1 either way. A pair must pass every question that applies to it.
 
 "Real product" means a kind of product that has actually been made and sold, or an established industrial practice. The
 judges' instructions are in [`../prompts/Product_Check_Prompt.md`](../prompts/Product_Check_Prompt.md); the judges were not told what
-their answers would change. The counts are in [`RESULTS_2026_12_22.md`](RESULTS_2026_12_22.md).
+their answers would change. The counts are in [`RESULTS_2026_12_25.md`](RESULTS_2026_12_25.md).
