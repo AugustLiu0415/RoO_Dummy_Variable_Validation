@@ -3,7 +3,7 @@
 How the RoO input → output dummy variable is coded for the 121 agreements, from the raw pair lists to the delivered
 files. The rules themselves are in [`DECISION_RULE.md`](DECISION_RULE.md) and
 [`CODING_RULES_2026_11_04.md`](CODING_RULES_2026_11_04.md). The formal version for Professor Zhang is
-[`RoO_coding_workflow_2026_12_24.pdf`](RoO_coding_workflow_2026_12_24.pdf) (24 December 2026); it includes the product check
+[`RoO_coding_workflow_2026_12_25.pdf`](RoO_coding_workflow_2026_12_25.pdf) (25 December 2026); it includes the product check
 (section 5) and the final rule for dropped HS codes (section 8). This file adds how the work is organised
 in runs and which script does what. Script names refer to `scripts/pipeline/`.
 
